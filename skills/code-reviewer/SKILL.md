@@ -5,7 +5,7 @@ description: Use when reviewing a diff, branch, or pull request for actionable c
 
 # Code Reviewer
 
-1. Establish intended behavior from the request and repository guidance. Read the diff, relevant callers, and available tests or results.
+1. Establish intended behavior from the request and repository guidance. Review the requested diff, callers, and tests. For branches use `git diff <base>...<tip>` with confirmed refs. For local edits include staged, unstaged, and relevant untracked files.
 2. Trace changed behavior through representative success and failure paths. Look at boundaries affected by the change, including permissions, data, concurrency, cleanup, and compatibility.
 3. Check each candidate against surrounding safeguards. Report issues introduced or exposed by the diff with a concrete trigger, impact, and smallest practical correction.
 

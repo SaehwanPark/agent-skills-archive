@@ -2,6 +2,8 @@
 
 **Primary target:** blinded scientific-editor preference and calibrated scientific quality, never an AI-detector pass rate. **Hard gate:** scientific meaning preserved and policy requirements satisfied. **Secondary diagnostics:** exploratory stylistic patterns without assigned directionality, and, only where approved, independent detector outcomes with false-positive controls.
 
+See the [pattern catalog](pattern_catalog.json) and [synthetic examples](../examples/EXAMPLE_NOTES.md) for maintenance.
+
 ## Metric hierarchy
 
 Evaluation metrics follow a strict hierarchy to prevent optimizing proxies:

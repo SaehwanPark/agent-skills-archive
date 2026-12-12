@@ -55,13 +55,21 @@ class SkillArchiveTests(unittest.TestCase):
             self.assertTrue(target.is_relative_to(skill.path.resolve()))
             self.assertTrue(target.exists(), f"broken local link in {markdown_file}: {target}")
 
-  def test_bundled_markdown_resources_are_linked_from_entrypoint(self) -> None:
+  def test_bundled_markdown_resources_are_reachable_from_entrypoint(self) -> None:
     for skill in discover_skills(SKILLS_ROOT):
       entrypoint = skill.path / "SKILL.md"
-      linked = local_markdown_targets(entrypoint)
+      linked = set()
+      pending = [entrypoint.resolve()]
+      while pending:
+        source = pending.pop()
+        if source in linked:
+          continue
+        linked.add(source)
+        pending.extend(target for target in local_markdown_targets(source)
+                       if target.suffix == ".md" and target.is_relative_to(skill.path.resolve()))
       resources = {path.resolve() for path in skill.path.rglob("*.md") if path != entrypoint}
       with self.subTest(skill=skill.name):
-        self.assertEqual(resources - linked, set(), "link every Markdown resource from SKILL.md")
+        self.assertEqual(resources - linked, set(), "unreachable Markdown resources")
 
 
 if __name__ == "__main__":

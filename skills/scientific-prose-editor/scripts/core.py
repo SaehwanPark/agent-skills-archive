@@ -4,8 +4,7 @@ These tools are editorial diagnostics, not an AI authorship classifier.
 """
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import dataclass
+from bisect import bisect_right
 from pathlib import Path
 import json
 import re
@@ -33,9 +32,18 @@ def write_json(value: object, path: str | None = None) -> None:
     print(s, end="")
 
 
-def char_position(text: str, offset: int) -> dict:
-  return {"line": text.count("\n", 0, offset) + 1,
-          "column": offset - (text.rfind("\n", 0, offset) + 1) + 1}
+def char_position(line_starts: list[int], offset: int) -> dict:
+  line = bisect_right(line_starts, offset)
+  return {"line": line, "column": offset - line_starts[line - 1] + 1}
+
+
+TECHNICAL_PATTERNS = (
+  r"(?s)\$\$.*?\$\$",
+  r"(?s)\\\[.*?\\\]",
+  r"(?<!\$)\$(?!\$)[^\n$]+?\$(?![\d$])",
+  r"(?s)\\\(.*?\\\)",
+  r"`[^`\n]+`",
+)
 
 
 def protected_spans(text: str) -> list[tuple[int, int]]:
@@ -47,11 +55,7 @@ def protected_spans(text: str) -> list[tuple[int, int]]:
   for pattern in [
     r"(?ms)\A---\s*\n.*?\n---\s*(?=\n|\Z)",
     r"(?ms)^\s*(```|~~~)[^\n]*\n.*?^\s*\1\s*$",
-    r"(?s)\$\$.*?\$\$",
-    r"(?s)\\\[.*?\\\]",
-    r"(?<!\$)\$(?!\$)[^\n$]+?\$(?!\$)",
-    r"(?s)\\\(.*?\\\)",
-    r"`[^`\n]+`",
+    *TECHNICAL_PATTERNS,
     r"https?://[^\s<>]+",
   ]:
     ranges.extend((m.start(), m.end()) for m in re.finditer(pattern, text))
@@ -101,10 +105,9 @@ def section_ranges(text: str, fallback: str = "other") -> list[tuple[int, int, s
 
 
 def section_at(ranges: list[tuple[int, int, str]], offset: int) -> str:
-  for a, b, label in ranges:
-    if a <= offset < b:
-      return label
-  return "other"
+  index = bisect_right(ranges, offset, key=lambda span: span[0]) - 1
+  _, end, label = ranges[index]
+  return label if index >= 0 and offset < end else "other"
 
 
 def sentence_spans(text: str, start: int = 0) -> list[tuple[int, int, str]]:

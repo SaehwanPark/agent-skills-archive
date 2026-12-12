@@ -1,6 +1,6 @@
 # rpy2 troubleshooting
 
-Use the same interpreter and environment as the application:
+Run `python /path/to/scripts/check_r.py stats` with the application's interpreter, substituting the required packages. It prints embedded R and library details and exits nonzero on failure. If the helper is unavailable or initialization fails, diagnose in the same environment:
 
 ```sh
 R --version

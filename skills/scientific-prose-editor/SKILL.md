@@ -12,4 +12,4 @@ description: Use when copyediting or auditing scientific manuscripts, abstracts,
 
 For long or high-risk revisions, use the [local diagnostics](references/diagnostics.md) to flag style candidates or protected token changes. Verify meaning yourself even when the token screen passes. Use [genre guidance](references/genre_profiles.md) for section-specific questions or [rewrite examples](references/rewrite_examples.md) for tricky edits.
 
-For skill maintenance only, see the [pattern catalog](references/pattern_catalog.json) and [blinded evaluation protocol](references/evaluation.md). The [synthetic example notes](examples/EXAMPLE_NOTES.md) accompany the manuscript [before](examples/manuscript_before.md) and [after](examples/manuscript_after.md) and the grant [before](examples/grant_before.md) and [after](examples/grant_after.md).
+For maintenance, see the [evaluation protocol](references/evaluation.md).

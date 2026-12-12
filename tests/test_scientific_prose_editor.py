@@ -19,6 +19,39 @@ from verify_revision import verify  # noqa: E402
 class ScientificProseEditorBehavioralTests(unittest.TestCase):
   """Behavioral regression tests for scientific-prose-editor linting and verification."""
 
+  def test_protected_changes_block_release(self):
+    for before, after in [
+      ("n = 42.", "n = 43."),
+      ("p = .05.", "p = .01."),
+      ("Estimate −1.2e-4.", "Estimate 1.2e-4."),
+      ("Rate 15%.", "Rate 16%."),
+      ("Use `sum(x)`.", "Use `max(x)`."),
+      ("$$x=y$$", "$$x=z$$"),
+      ("$x+y$", "$x-y$"),
+      (r"\(x+y\)", r"\(x-y\)"),
+      (r"\[x+y\]", r"\[x-y\]"),
+    ]:
+      with self.subTest(before=before):
+        self.assertEqual(verify(before, after)["status"], "blocked")
+
+  def test_punctuation_and_currency_prose_are_editable(self):
+    self.assertEqual(verify("n = 42.", "n = 42 participants.")["status"], "screen_passed")
+    self.assertEqual(verify("Cost $10 to $20.", "Cost $10 through $20.")["status"], "screen_passed")
+
+  def test_issue_locations_across_sections(self):
+    result = analyze("## Methods\nResults were promising.\n## Results\nα Results were promising.")
+    self.assertEqual(len(result["issues"]), 1)
+    self.assertEqual(result["issues"][0]["position"], {"line": 4, "column": 3})
+    self.assertEqual(result["issues"][0]["section"], "results")
+
+  def test_bundled_manuscript_reports(self):
+    def example(name):
+      return (SKILL_ROOT / "examples" / f"manuscript_{name}").read_text(encoding="utf-8")
+
+    original = example("before.md")
+    self.assertEqual(analyze(original), json.loads(example("lint.json")))
+    self.assertEqual(verify(original, example("after.md")), json.loads(example("verification.json")))
+
   def test_l07_paired_em_dashes_not_flagged(self) -> None:
     """Grammatically valid paired em dashes forming a single parenthetical must not trigger L07."""
     text = (

@@ -71,11 +71,12 @@ def analyze(text: str, genre: str = "manuscript", section: str = "auto") -> dict
   masked = masked_prose(text)
   fallback = "other" if section == "auto" else section
   sections = section_ranges(text, fallback)
+  line_starts = [0] + [m.end() for m in re.finditer("\n", text)]
   issues = []
   def add(pid: str, a: int, b: int, match: str):
     label, priority, rationale, exception = PATTERNS[pid]
     issues.append({"pattern_id": pid, "label": label, "priority": priority,
-                   "start": a, "end": b, "position": char_position(text, a),
+                   "start": a, "end": b, "position": char_position(line_starts, a),
                    "section": section_at(sections, a), "excerpt": match.strip()[:220],
                    "rationale": rationale, "false_positive_guard": exception,
                    "decision": "manual_review_required"})

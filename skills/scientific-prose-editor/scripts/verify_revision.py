@@ -10,9 +10,12 @@ import argparse
 from collections import Counter
 import re
 
-from core import read_text, write_json
+from core import TECHNICAL_PATTERNS, read_text, write_json
 
-NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?%?(?![\w.])")
+NUMBER = re.compile(
+  r"(?<![\w.])[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)"
+  r"(?:[eE][-+−]?\d+)?%?(?!\w|\.\d)"
+)
 DOI = re.compile(r"\b10\.\d{4,9}/[^\s,;<>]+", re.I)
 PMID = re.compile(r"\b(?:PMID|NCT|ISRCTN)\s*[:#-]?\s*[A-Z0-9-]{4,}\b", re.I)
 CITATION = re.compile(r"\[(?:\d+(?:\s*[,;–-]\s*\d+)*)\]")
@@ -62,6 +65,18 @@ def verify(original: str, edited: str) -> dict:
   changes = delta(tokens(fenced, original), tokens(fenced, edited))
   if changes["removed"] or changes["added"]:
     record("fenced_content", "block", "Code or fenced technical content changed.",
+           {"removed_count": sum(changes["removed"].values()),
+            "added_count": sum(changes["added"].values())})
+
+  # Omit literal content from the report, as for fenced blocks.
+  def technical_tokens(text):
+    prose = fenced.sub("\n", text)
+    return Counter(match.group() for pattern in TECHNICAL_PATTERNS
+                   for match in re.finditer(pattern, prose))
+
+  changes = delta(technical_tokens(original), technical_tokens(edited))
+  if changes["removed"] or changes["added"]:
+    record("technical_content", "block", "Inline code or math changed.",
            {"removed_count": sum(changes["removed"].values()),
             "added_count": sum(changes["added"].values())})
 
